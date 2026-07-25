@@ -2,6 +2,22 @@
 $PSNativeCommandUseErrorActionPreference = $true
 $ErrorActionPreference = "Stop"
 
+class ModuleVariant {
+    [string]$VariantName
+    [string]$StagingFolderPath
+    [string]$PluginModulePath
+
+    ModuleVariant(
+        [string]$variantName,
+        [string]$stagingFolderPath,
+        [string]$pluginModulePath
+    ) {
+        $this.VariantName = $variantName
+        $this.StagingFolderPath = $stagingFolderPath
+        $this.PluginModulePath = $pluginModulePath
+    }
+}
+
 if ([System.IO.Directory]::Exists("./Staging")) {
   if ((Get-Item -Path "./Staging").LinkType -ne "Junction") {
     Write-Host -ForegroundColor Red "Staging is no longer a Junction. Please delete it and rerun the setupRepo script."
@@ -62,5 +78,25 @@ foreach ($database in $Global:Databases) {
   Write-Host -ForegroundColor Yellow $database
 }
 Write-Host -ForegroundColor Yellow "`n"
+
+$Global:Variants = @(
+    [ModuleVariant]::new(
+        "Galactic Junk Recycler - Free Lanes",
+        "./Staging - Galactic Junk Recycler - Free Lanes",
+        "$ENV:MODULE_VARIANT_GJRFL_DATABASE_PATH"
+    )
+
+    # [ModuleVariant]::new(
+    #     "NovaSkills - TNTechRunner",
+    #     "./Staging - NovaSkills-TNTechRunner",
+    #     "$ENV:MODULE_VARIANT_NSTNTR_DATABASE_PATH"
+    # )
+
+    [ModuleVariant]::new(
+        "VenworksCore - TechRunner - Darkstar",
+        "./Staging - VenworksCore-TNTechRunner-Darkstar",
+        "$ENV:MODULE_VARIANT_VCTNTRDU_DATABASE_PATH"
+    )
+)
 
 $Global:SharedConfigurationLoaded=$true

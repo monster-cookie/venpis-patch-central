@@ -1,5 +1,13 @@
 # Venworks Patch Central
 
+## Venworks Core (Boost Services) with TN Tech Runner and DarkStar Universe
+
+### Version 1.0
+
+- Initial release
+- Support auto complete of the research projects for TN Tech Runner and Darkstar Universe
+- Adds the special currencies for Darkstar to currency resource section.
+
 ## Galactic Junk Recycler (Free Lanes)
 
 ### Version 1.0
