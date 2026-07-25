@@ -4,25 +4,22 @@ $ErrorActionPreference = "Stop"
 
 class ModuleVariant {
     [string]$VariantName
+    [string]$FolderName
     [string]$StagingFolderPath
+    [string]$PapyrusSourcePath
     [string]$PluginModulePath
 
     ModuleVariant(
         [string]$variantName,
-        [string]$stagingFolderPath,
+        [string]$folderName,
         [string]$pluginModulePath
     ) {
         $this.VariantName = $variantName
-        $this.StagingFolderPath = $stagingFolderPath
+        $this.FolderName = $folderName
+        $this.StagingFolderPath = [System.IO.Path]::Combine(".", "Staging", $folderName)
+        $this.PapyrusSourcePath = [System.IO.Path]::Combine(".", "Papyrus", $folderName)
         $this.PluginModulePath = $pluginModulePath
     }
-}
-
-if ([System.IO.Directory]::Exists("./Staging")) {
-  if ((Get-Item -Path "./Staging").LinkType -ne "Junction") {
-    Write-Host -ForegroundColor Red "Staging is no longer a Junction. Please delete it and rerun the setupRepo script."
-    Exit
-  }
 }
 
 If (![System.IO.File]::Exists(".env")) {
@@ -82,19 +79,19 @@ Write-Host -ForegroundColor Yellow "`n"
 $Global:Variants = @(
     [ModuleVariant]::new(
         "Galactic Junk Recycler - Free Lanes",
-        "./Staging - Galactic Junk Recycler - Free Lanes",
+        "Galactic Junk Recycler - Free Lanes",
         "$ENV:MODULE_VARIANT_GJRFL_DATABASE_PATH"
     )
 
     # [ModuleVariant]::new(
     #     "NovaSkills - TNTechRunner",
-    #     "./Staging - NovaSkills-TNTechRunner",
+    #     "NovaSkills-TNTechRunner",
     #     "$ENV:MODULE_VARIANT_NSTNTR_DATABASE_PATH"
     # )
 
     [ModuleVariant]::new(
         "VenworksCore - TechRunner - Darkstar",
-        "./Staging - VenworksCore-TNTechRunner-Darkstar",
+        "VenworksCore-TNTechRunner-Darkstar",
         "$ENV:MODULE_VARIANT_VCTNTRDU_DATABASE_PATH"
     )
 )

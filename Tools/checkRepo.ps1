@@ -13,6 +13,18 @@ If (![System.IO.File]::Exists(".env")) {
   Exit
 }
 
+$stagingRootPath="./Staging"
+
+if (![System.IO.Directory]::Exists("$stagingRootPath")) {
+  Write-Host -ForegroundColor Red "Staging root folder doesn't exist. Please rerun the setupRepo script."
+  Exit
+}
+
+if (![string]::IsNullOrEmpty((Get-Item -Path "$stagingRootPath").LinkType)) {
+  Write-Host -ForegroundColor Red "Staging root folder is a link. Please remove it and rerun the setupRepo script."
+  Exit
+}
+
 foreach ($variant in $Global:Variants) {
   Write-Host -ForegroundColor Cyan "Validating variant $($variant.VariantName) in $($variant.StagingFolderPath)"
 

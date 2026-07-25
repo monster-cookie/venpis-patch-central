@@ -16,13 +16,21 @@ If (![System.IO.Directory]::Exists(".\Dist")) {
   New-Item -ItemType "Directory" -Path ".\Dist" | Out-Null
 }
 
-# Creating the Windows Archives and placing then in the Dist folder
-& "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" ".\Staging\" -root="$PWD\Staging\" -create="$ENV:MODULE_DATABASE_PATH\$Global:ScriptingNamespaceModuleCompany-$Global:ScriptingNamespaceModuleName - Main.ba2" -format="General" -compression="Default" -maxSizeMB=2048 -excludeFilters=".*\\meta\.ini|.*\\.*\.dds|.*\\.*\.btc|.*\\.*\.esp"
-& "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" ".\Staging\" -root="$PWD\Staging\" -create="$ENV:MODULE_DATABASE_PATH\$Global:ScriptingNamespaceModuleCompany-$Global:ScriptingNamespaceModuleName - Textures.ba2" -format="DDS" -compression="Default" -maxSizeMB=2048 -includeFilters=".*\\.*\.dds"
+foreach ($variant in $Global:Variants) {
+  $stagingFolderPath="$($variant.StagingFolderPath)\"
+  $stagingFolderRootPath="$([System.IO.Path]::GetFullPath($variant.StagingFolderPath))\"
+  $archiveBasePath=Join-Path "$($variant.PluginModulePath)" "$Global:ScriptingNamespaceModuleCompany-$Global:ScriptingNamespaceModuleName"
 
-# Creating the XBox Archives and placing then in the Dist folder
-& "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" ".\Staging\" -root="$PWD\Staging\" -create="$ENV:MODULE_DATABASE_PATH\$Global:ScriptingNamespaceModuleCompany-$Global:ScriptingNamespaceModuleName - Main_XBox.ba2" -format="General" -compression="XBox" -maxSizeMB=2048 -excludeFilters=".*\\meta\.ini|.*\\.*\.dds|.*\\.*\.btc|.*\\.*\.esp"
-& "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" ".\Staging\" -root="$PWD\Staging\" -create="$ENV:MODULE_DATABASE_PATH\$Global:ScriptingNamespaceModuleCompany-$Global:ScriptingNamespaceModuleName - Textures_XBox.ba2" -format="XBoxDDS" -compression="XBox" -maxSizeMB=2048 -includeFilters=".*\\.*\.dds"
+  Write-Host -ForegroundColor Green "Creating Windows and XBox archives for $($variant.VariantName) from $($variant.StagingFolderPath)"
+
+  # Creating the Windows Archives
+  & "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" "$stagingFolderPath" -root="$stagingFolderRootPath" -create="$archiveBasePath - Main.ba2" -format="General" -compression="Default" -maxSizeMB=2048 -excludeFilters=".*\\meta\.ini|.*\\.*\.dds|.*\\.*\.btc|.*\\.*\.esp"
+  & "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" "$stagingFolderPath" -root="$stagingFolderRootPath" -create="$archiveBasePath - Textures.ba2" -format="DDS" -compression="Default" -maxSizeMB=2048 -includeFilters=".*\\.*\.dds"
+
+  # Creating the XBox Archives
+  & "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" "$stagingFolderPath" -root="$stagingFolderRootPath" -create="$archiveBasePath - Main_XBox.ba2" -format="General" -compression="XBox" -maxSizeMB=2048 -excludeFilters=".*\\meta\.ini|.*\\.*\.dds|.*\\.*\.btc|.*\\.*\.esp"
+  & "$ENV:TOOL_PATH_ARCHIVER\Archive2.exe" "$stagingFolderPath" -root="$stagingFolderRootPath" -create="$archiveBasePath - Textures_XBox.ba2" -format="XBoxDDS" -compression="XBox" -maxSizeMB=2048 -includeFilters=".*\\.*\.dds"
+}
 
 Write-Host -ForegroundColor Cyan "`n`n"
 Write-Host -ForegroundColor Cyan "**************************************************"

@@ -13,6 +13,18 @@ If (![System.IO.File]::Exists(".env")) {
   Exit
 }
 
+$stagingRootPath="./Staging"
+
+if ([System.IO.Directory]::Exists("$stagingRootPath")) {
+  if (![string]::IsNullOrEmpty((Get-Item -Path "$stagingRootPath").LinkType)) {
+    Write-Host -ForegroundColor Red "ERROR: $stagingRootPath must be a normal directory, not a link. Please remove the old link and rerun this script."
+    Exit
+  }
+}
+else {
+  New-Item -ItemType "Directory" -Path "$stagingRootPath" | Out-Null
+}
+
 foreach ($variant in $Global:Variants) {
   Write-Host -ForegroundColor Cyan "Setting variant $($variant.VariantName) using $($variant.StagingFolderPath) and linked to $($variant.PluginModulePath)"
 
@@ -20,6 +32,9 @@ foreach ($variant in $Global:Variants) {
     if ((Get-Item -Path "$($variant.StagingFolderPath)").LinkType -eq "Junction") {
       Continue
     }
+
+    Write-Host -ForegroundColor Red "ERROR: $($variant.StagingFolderPath) must be missing or a Junction. Please move or delete the existing directory and rerun this script."
+    Exit
   }
 
   New-Item -ItemType Junction -Path "$($variant.StagingFolderPath)" -Value "$($variant.PluginModulePath)"
@@ -34,6 +49,6 @@ foreach ($variant in $Global:Variants) {
 
 Write-Host -ForegroundColor Cyan "`n`n"
 Write-Host -ForegroundColor Cyan "**************************************************"
-Write-Host -ForegroundColor Cyan "**          Folder Junction Created             **"
+Write-Host -ForegroundColor Cyan "**          Folder Junctions Created            **"
 Write-Host -ForegroundColor Cyan "**************************************************"
 Write-Host -ForegroundColor Cyan "`n`n"
